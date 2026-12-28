@@ -90,3 +90,33 @@ transaction, then creates the workspace and owner membership atomically.
 The repository deliberately accepts an already configured `*sql.DB`; driver
 selection and connection configuration remain in the composition root. Use a
 dedicated non-owner database role without `BYPASSRLS` for runtime access.
+
+## Live PostgreSQL repository integration tests
+
+The Go integration suite is in
+`internal/identity/postgres_repository_integration_test.go`. It uses a
+separate administrative connection only to seed and clean up users; all
+application repository operations run through the dedicated
+`marlow_runtime` role.
+
+Set these environment variables against a database where the identity
+migration and `migrations/tests/identity_tenancy_rls.sql` have already run:
+
+- `MARLOW_TEST_ADMIN_DATABASE_URL`: administrative database connection.
+- `MARLOW_TEST_DATABASE_URL`: application runtime connection as
+  `marlow_runtime`.
+
+Then run:
+
+```sh
+go test -race ./internal/identity -run '^TestPostgresRepositoryIntegration$' -v
+```
+
+The suite verifies that the runtime role is not a superuser and cannot bypass
+RLS, tenant bootstrap creates the owner and personal workspace, owner-only
+shared workspace authorization is enforced, failed workspace creation leaves
+no partial state, and cross-tenant reads/writes are rejected.
+
+The PostgreSQL CI job provisions the runtime role, applies the SQL RLS checks,
+and then runs this Go integration suite. A green run is required before E02
+can be considered validated.
