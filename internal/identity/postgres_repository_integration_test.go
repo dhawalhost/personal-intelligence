@@ -180,7 +180,11 @@ func seedIntegrationUser(t *testing.T, ctx context.Context, adminDB *sql.DB) Use
 		t.Fatalf("seed integration user: %v", err)
 	}
 	t.Cleanup(func() {
-		_, _ = adminDB.ExecContext(context.Background(), "DELETE FROM users WHERE id = $1", id)
+		cleanupCtx := context.Background()
+		_, _ = adminDB.ExecContext(cleanupCtx, "DELETE FROM workspace_members WHERE user_id = $1", id)
+		_, _ = adminDB.ExecContext(cleanupCtx, "DELETE FROM tenant_members WHERE user_id = $1", id)
+		_, _ = adminDB.ExecContext(cleanupCtx, "DELETE FROM sessions WHERE user_id = $1", id)
+		_, _ = adminDB.ExecContext(cleanupCtx, "DELETE FROM users WHERE id = $1", id)
 	})
 	return UserID(id)
 }
