@@ -1,68 +1,63 @@
 # Roadmap and implementation backlog
 
-## Release milestones
+The roadmap is capability-oriented. Version numbers are planning milestones, not claims that work is implemented. The v0.2.0 foundation consolidation introduces additional design work and should be reconciled with actual repository status before release tagging.
 
-| Version | Outcome |
+## Foundation gates
+
+### F00 — Product and authority foundation (P0)
+Identity Constitution, product vision, single-owner authority, principal model, autonomy L0–L5, decision hierarchy, and reconciliation plan for current E02 tenant/workspace code.
+
+### F01 — Trust and policy foundation (P0)
+Capability registry, policy evaluation, exact-operation approvals, revocation, audit, owner emergency stop, and adversarial authorization tests.
+
+### F02 — Context and reasoning contracts (P0)
+Intent contract, context snapshot, evidence/provenance model, uncertainty representation, decision record, structured output validation, and evaluation harness.
+
+### F03 — Hybrid memory and knowledge (P0)
+PostgreSQL canonical records, pgvector adapter, lexical/structured retrieval, memory classes, provenance, correction, supersession, retention, deletion propagation, and owner inspection.
+
+### F04 — Durable execution and verification (P0)
+Shared execution contract, Go-native workers, isolated untrusted runtime, durable state machine, idempotency, cancellation, retry, uncertain-side-effect reconciliation, independent verification, and audit evidence.
+
+### F05 — Model gateway and governance (P0)
+Provider-neutral adapters, task profiles, sensitivity-aware routing, structured output validation, timeout/retry/fallback, model/prompt versioning, cost/latency tracking, and regression evaluation.
+
+## Product capability sequence
+
+| Milestone | Outcome |
 |---|---|
-| v0.1.0 | Foundational architecture and engineering baseline |
-| v0.2.0 | Identity, tenancy, model gateway, coordinator |
-| v0.3.0 | Conversations and persistent memory |
-| v0.4.0 | Agent registry and durable execution |
-| v0.5.0 | Operational intelligence and first desktop node |
-| v0.6.0 | Strategic objectives and planning |
-| v0.7.0 | Proactive workflows and event-driven behavior |
-| v0.8.0 | Mobile and edge nodes |
-| v0.9.0 | Reliability, security, and operational hardening |
-| v1.0.0 | Stable platform release |
+| v0.1.x | Existing project scaffold and initial identity implementation |
+| v0.2.x | Consolidated product/authority/architecture foundation and reconciled identity boundary |
+| v0.3.x | Context, conversations, reasoning contracts, and persistent hybrid memory |
+| v0.4.x | Agent registry, capability governance, approvals, and durable execution |
+| v0.5.x | Operational intelligence, verification, and first controlled device node |
+| v0.6.x | Objectives, strategic planning, and outcome evaluation |
+| v0.7.x | Governed proactive workflows and attention management |
+| v0.8.x | Mobile/desktop/edge experience and owner control center |
+| v0.9.x | Learning governance, privacy lifecycle, reliability, and operational hardening |
+| v1.0.0 | Stable personal intelligence platform |
 
-## Epics
+## Cross-cutting epics
 
-### E01 — Project foundation (P0)
-Go module, configuration, structured logging, health/readiness, Docker, CI, linting, test harness, local development environment.
-
-### E02 — Identity and tenancy (P0)
-Users, tenants, memberships, workspaces, authentication, tenant context middleware, RLS, composite ownership constraints, isolation tests.
-
-### E03 — Model gateway (P0)
-Provider-neutral interface, first provider adapter, structured output, streaming, timeout/retry, model profiles, routing metadata, redaction.
-
-### E04 — Intelligence coordinator (P0)
-Request envelope, intent contract, context assembly, domain routing, coordinator lifecycle, structured response contract.
-
-### E05 — Memory fabric (P0)
-Memory types, persistence, provenance, access-aware retrieval, versioning/deletion lifecycle, embedding adapter boundary.
-
-### E06 — Agent runtime (P1)
-Agent contracts, registry, versioning, capability declarations, lifecycle, assignment and invocation protocol.
-
-### E07 — Execution fabric (P0)
-Tool contracts, registry, execution gateway, durable state machine, idempotency, cancellation, retries, structured logs, result verification.
-
-### E08 — Strategic intelligence (P1)
-Objectives, success criteria, plan generation/versioning, dependencies, approval, progress and outcome evaluation.
-
-### E09 — Event fabric (P0)
-Event envelope and schemas, JetStream integration, transactional outbox, idempotent consumers, retries, dead-letter handling.
-
-### E10 — Trust fabric (P0)
-Capability registry, policy evaluation, approval workflow, audit trail, revocation, security test suite.
-
-### E11 — FRIDAY device runtime (P1)
-Node registration, independent identity, secure connection, capability negotiation, task delivery, interruption/recovery.
-
-### E12 — Experience layer (P1)
-Conversation API/UI, activity timeline, approval inbox, agent/device status, memory inspection and controls.
+- **Identity and owner scope:** owner identity, authentication, principal lifecycle, workspace organization, RLS, owner isolation, and delegated access only if approved.
+- **Experience and control center:** conversation, activity timeline, approvals, memory controls, agent/device registry, permissions, proactive settings, export, pause, and shutdown.
+- **Events and orchestration:** versioned envelopes, transactional outbox, idempotent consumers, retries, DLQ, scheduling, and workflow state.
+- **Security and privacy:** untrusted input handling, data classification, consent, retention, deletion, backup semantics, supply-chain controls, and security testing.
+- **Reliability:** SLOs, RPO/RTO, backup/restore tests, graceful degradation, backpressure, provider health, and recovery.
+- **Reusable ecosystem:** adopt nqjson, Orphyl, gokit, Flagura, or other projects only after toolchain, API, license, security, quality, and ownership review.
 
 ## Definition of done
 
 - Acceptance criteria and tests are present.
-- Tenant/workspace context is explicit.
-- Authorization is enforced at the boundary and in domain operations.
+- Owner scope and principal identity are explicit.
+- Authorization is enforced at boundaries and in domain operations.
 - State transitions are validated and durable.
 - Logs/traces include correlation identifiers without leaking secrets.
 - API/event contracts are documented and versioned.
-- Failure and retry behavior is tested.
+- Failure, retry, cancellation, recovery, and uncertain side effects are tested.
 - User-visible side effects are auditable and approval-gated where required.
+- Owner inspection, pause/revoke, and recovery controls exist for the capability.
+- Documentation status accurately distinguishes proposed, implemented, tested, and operationally verified.
 
 ## Initial non-functional targets
 
@@ -72,6 +67,6 @@ Conversation API/UI, activity timeline, approval inbox, agent/device status, mem
 - Authorization before every protected operation.
 - Automated backup and restore verification.
 - Cancellation and retry support for long-running tasks.
-- Tenant isolation covered by automated security tests.
+- Owner isolation covered by automated security tests.
 
 These are initial targets to validate, not claims of current performance.

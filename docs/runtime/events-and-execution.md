@@ -6,18 +6,18 @@ Every event carries:
 - id
 - type
 - version
-- tenant_id
+- owner_id (or an explicitly documented global/system scope)
 - workspace_id when applicable
-- source
+- source principal
 - correlation_id
 - occurred_at
 - payload
 
-Payload schemas are versioned. Consumers must tolerate supported schema evolution and reject unknown incompatible versions safely.
+Legacy tenant_id may be carried during the E02 reconciliation period, but it must not contradict owner_id or become an alternative authority source. Payload schemas are versioned. Consumers reject unknown incompatible versions safely.
 
 ## Initial event catalog
 
-conversation.created, intent.resolved, objective.created, plan.created, task.created, task.started, task.completed, execution.started, execution.completed, execution.failed, approval.requested, approval.granted, memory.created, memory.updated, device.connected, device.disconnected, observation.received.
+conversation.created, intent.resolved, context.assembled, objective.created, plan.created, task.created, task.started, task.completed, execution.started, execution.completed, execution.failed, execution.verified, approval.requested, approval.granted, memory.created, memory.updated, memory.superseded, memory.deleted, device.connected, device.disconnected, observation.received, proactive.signal_qualified.
 
 ## JetStream streams
 
@@ -28,7 +28,7 @@ conversation.created, intent.resolved, objective.created, plan.created, task.cre
 - PIE.DEVICES
 - PIE.AUDIT
 
-Broker subjects are not security boundaries. Consumers must validate tenant/workspace ownership and principal authorization independently.
+Broker subjects are not security boundaries. Consumers validate owner scope, workspace relationship, source principal, and authorization independently.
 
 ## Delivery and reliability
 
@@ -43,9 +43,13 @@ Broker subjects are not security boundaries. Consumers must validate tenant/work
 
 ## Execution lifecycle
 
-A task can produce multiple execution attempts. Persist queued/running/awaiting_approval/succeeded/failed/cancelled/timed_out/interrupted states and append structured execution logs. Record actor, capability, tool version, input reference/hash, output reference, timestamps, and verification result.
+A task can produce multiple execution attempts. Persist queued, validating, awaiting_approval, running, succeeded, failed, cancelled, timed_out, interrupted, verification_pending, verified, and indeterminate states as appropriate. Record actor, owner scope, capability, tool/runtime version, input reference/hash, output reference, timestamps, and verification evidence.
 
-A successful tool response is not proof of objective completion. Verification is a separate step with explicit criteria and evidence.
+A successful tool response is not proof of objective completion. Verification is a separate step with explicit criteria and evidence. When an external side effect may have occurred but cannot be confirmed, mark it indeterminate and reconcile before retrying.
+
+## Hybrid runtime
+
+Trusted deterministic platform operations use Go-native workers. Arbitrary, untrusted, or user-supplied workloads use isolated runtimes with short-lived scoped credentials, explicit egress policy, resource limits, and no ambient host/database access. Both paths share the same execution contract and governance gateway.
 
 ## Device nodes
 
