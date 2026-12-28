@@ -55,7 +55,7 @@ func TestCreateTenantRejectsInvalidInput(t *testing.T) {
 	repo := &fakeRepository{}
 	service := NewService(repo)
 	cases := []struct {
-		name                 string
+		name             string
 		owner                UserID
 		tenantName, slug     string
 		want                 error
