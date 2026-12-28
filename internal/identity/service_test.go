@@ -24,7 +24,7 @@ func (f *fakeRepository) CreateTenantBootstrap(_ context.Context, _ UserID, _, _
 	return f.bootstrap, nil
 }
 
-func (f *fakeRepository) FindActiveMembership(_ context.Context, _, _ UserID) (Membership, error) {
+func (f *fakeRepository) FindActiveMembership(_ context.Context, _ TenantID, _ UserID) (Membership, error) {
 	if f.membershipErr != nil {
 		return Membership{}, f.membershipErr
 	}
