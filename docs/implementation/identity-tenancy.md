@@ -50,3 +50,25 @@ The up migration is transactional and uses PostgreSQL's built-in `gen_random_uui
 - Tenant/workspace application services and repository interfaces.
 - PostgreSQL integration tests that prove RLS behavior using the actual non-owner runtime role.
 - OpenAPI contracts for identity and tenancy.
+
+## Application service boundary
+
+The identity application layer now exposes a repository-backed service for two
+use cases:
+
+- `CreateTenant`: accepts an already authenticated user and validates tenant
+  name and slug before delegating an atomic bootstrap operation.
+- `CreateSharedWorkspace`: requires an active tenant membership with the
+  owner or admin role before requesting workspace creation.
+
+Tenant bootstrap is an atomic repository contract: implementations must create
+the tenant, owner membership, initial personal workspace, and workspace-owner
+membership in one transaction. Shared-workspace creation must repeat the
+authorization check inside its database transaction; the service-level check
+provides a clear application error but is not sufficient against a concurrent
+role change.
+
+The service intentionally does not implement user registration, password
+authentication, invitations, or HTTP handlers. Those remain separate use cases.
+The PostgreSQL repository implementation and its transaction/RLS integration
+tests are the next implementation step.
