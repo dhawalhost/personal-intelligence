@@ -70,8 +70,9 @@ role change.
 
 The service intentionally does not implement user registration, password
 authentication, invitations, or HTTP handlers. Those remain separate use cases.
-The PostgreSQL repository implementation and its transaction/RLS integration
-tests are the next implementation step.
+The PostgreSQL repository implementation is now present; repository-level
+integration tests against a live PostgreSQL runtime role remain the next
+validation step.
 
 ## PostgreSQL repository
 
