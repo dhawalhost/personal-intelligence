@@ -1,12 +1,16 @@
-# Personal Intelligence
+# MARLOW
+
+**MARLOW** — **M**emory-**A**ware **R**easoning, **L**earning and **O**rchestration **W**ingman.
 
 **Version:** v0.1.0  
-**Status:** Foundational architecture baseline  
+**Status:** Foundational architecture and initial Go foundation  
 **Primary language:** Go  
 **Initial deployment:** Self-hosted central server  
 **Architecture:** Multi-tenant, event-driven modular monolith
 
-Personal Intelligence is a platform for building a persistent, trustworthy intelligence ecosystem. It combines conversational cognition, operational execution, and strategic planning behind a shared memory, policy, and execution fabric.
+MARLOW is a persistent, trustworthy intelligence ecosystem that combines conversational cognition, operational execution, and strategic planning behind a shared memory, policy, and execution fabric.
+
+The GitHub repository intentionally remains named `personal-intelligence`; MARLOW is the product name.
 
 ## Intelligence domains
 
@@ -29,6 +33,28 @@ These are logical domains within one platform, not separate services at the outs
 9. Tenant isolation is enforced in the application and database.
 10. Verify outcomes; do not equate tool invocation with success.
 
+## Quick start
+
+Requirements: Go 1.24+; Docker Compose is recommended for local infrastructure.
+
+```bash
+# Run unit tests and static analysis
+make test
+make lint
+
+# Start the API locally
+make run
+
+# Or start the containerized stack
+docker compose up --build
+```
+
+The initial API exposes:
+- `GET /healthz` — process liveness.
+- `GET /readyz` — currently a basic readiness response; dependency checks will be added as PostgreSQL and NATS clients are integrated.
+
+The initial server does not yet use PostgreSQL or NATS; the Compose services establish the local development dependencies for upcoming milestones.
+
 ## Documentation
 
 - [Product vision](docs/product/vision.md)
@@ -48,4 +74,4 @@ Repository foundation → identity and tenancy → database isolation → model 
 
 ## Status
 
-This repository begins with the v0.1.0 architecture baseline. The implementation should follow the documented decisions and record material deviations as ADRs.
+The repository contains the v0.1.0 architecture baseline and the first E01 project-foundation scaffold. The implementation should follow the documented decisions and record material deviations as ADRs.
