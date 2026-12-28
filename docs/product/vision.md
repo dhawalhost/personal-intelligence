@@ -1,8 +1,8 @@
-# Product vision
+# MARLOW — Product vision
 
 ## Purpose
 
-Build a general-purpose personal intelligence platform that helps people understand, remember, decide, plan, and act across their digital environments—with user-controlled authority and transparent execution.
+MARLOW (Memory-Aware Reasoning, Learning and Orchestration Wingman) is a general-purpose personal intelligence platform that helps people understand, remember, decide, plan, and act across their digital environments—with user-controlled authority and transparent execution.
 
 The platform is personal-first in experience but multi-user and multi-tenant in architecture. A user's private workspace is the initial deployment experience; the platform must not assume a single-user system.
 
