@@ -1,17 +1,19 @@
 # E02 — Identity and tenancy implementation
 
+> **Implementation record / reconciliation required:** This document describes the current E02 tenant-centric implementation, not the final MARLOW ownership target. The consolidated product decision is single-owner with canonical owner-scoped data boundaries. See [ADR-0002](../architecture/adr/0002-owner-authority-and-scope.md). Do not extend tenant-centric assumptions into new domain tables until the reconciliation plan is accepted.
+
 ## Scope
 
 E02 establishes the tenant, user, membership, workspace, session, and service-principal persistence model. It includes the identity domain model, application services, PostgreSQL repository, migrations, and PostgreSQL-backed integration tests. It does not implement password authentication, OAuth/OIDC, invitation delivery, or HTTP handlers.
 
-## Ownership model
+## Current implementation model
 
 - A **user** is a global human identity. The normalized email is globally unique.
-- A **tenant** is the security and administrative boundary.
+- A **tenant** is the current implementation's security and administrative boundary.
 - A **tenant membership** grants a user a role within a tenant.
 - A **workspace** is a resource scope inside one tenant.
 - A **workspace membership** grants a tenant member access to a workspace.
-- A **service principal** represents an agent, device, or service and is always tenant-scoped.
+- A **service principal** represents an agent, device, or service and is currently tenant-scoped.
 - A **session** stores only a token hash, never the bearer token.
 
 Tenant membership roles: owner, admin, member, viewer. Workspace roles: owner, admin, editor, viewer. Workspace kinds: personal and shared.
@@ -86,6 +88,16 @@ The PostgreSQL CI job provisions the runtime role, applies the SQL RLS checks, a
 - A verified authenticated-principal boundary connecting HTTP handlers to identity use cases.
 - Invitation and membership-management use cases.
 - OpenAPI contracts for identity and tenancy.
+
+## Required reconciliation before further identity expansion
+
+1. Define owner identity as the canonical authority boundary in domain contracts.
+2. Decide whether the current tenant is retained as a one-owner personal container or replaced by a simpler owner scope; it must not be a second authority truth.
+3. Define how service principals, agents, devices, sessions, workspaces, and all future owner-scoped rows reference owner identity.
+4. Design data backfill and migration from existing tenant IDs.
+5. Align repository methods and transaction-local RLS context with the chosen owner contract.
+6. Add cross-owner tests for API, repository, worker, event-consumer, and background-job paths.
+7. Document rollback and recovery before production migration.
 
 ## Migration notes
 
