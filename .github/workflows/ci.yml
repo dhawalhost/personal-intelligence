@@ -67,4 +67,4 @@ jobs:
         env:
           MARLOW_TEST_ADMIN_DATABASE_URL: postgres://postgres:postgres@localhost:5432/marlow_test?sslmode=disable
           MARLOW_TEST_DATABASE_URL: postgres://marlow_runtime:ci-only-password@localhost:5432/marlow_test?sslmode=disable
-        run: go test -race ./internal/identity -run '^TestPostgresRepositoryIntegration -v
+        run: go test -race ./internal/identity -run TestPostgresRepositoryIntegration -v
