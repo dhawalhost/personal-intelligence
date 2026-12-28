@@ -1,0 +1,11 @@
+BEGIN;
+
+DROP TABLE IF EXISTS service_principals;
+DROP TABLE IF EXISTS sessions;
+DROP TABLE IF EXISTS workspace_members;
+DROP TABLE IF EXISTS workspaces;
+DROP TABLE IF EXISTS tenant_members;
+DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS tenants;
+
+COMMIT;
