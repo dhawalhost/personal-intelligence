@@ -2,76 +2,73 @@
 
 **MARLOW** — **M**emory-**A**ware **R**easoning, **L**earning and **O**rchestration **W**ingman.
 
-**Version:** v0.1.0  
-**Status:** Foundational architecture and initial Go foundation  
+**Foundation:** v0.2.0 proposed consolidation  
 **Primary language:** Go  
-**Initial deployment:** Self-hosted central server  
-**Architecture:** Multi-tenant, event-driven modular monolith
+**Initial product model:** single-owner personal intelligence system  
+**Architecture:** Go modular monolith with owner-scoped data, durable event and execution fabrics
 
-MARLOW is a persistent, trustworthy intelligence ecosystem that combines conversational cognition, operational execution, and strategic planning behind a shared memory, policy, and execution fabric.
+MARLOW is a persistent personal intelligence ecosystem that understands its owner's context, remembers meaningful information with provenance, reasons under uncertainty, helps the owner decide, anticipates relevant needs, and executes authorized work with verification and accountability.
 
 The GitHub repository intentionally remains named `personal-intelligence`; MARLOW is the product name.
 
 ## Intelligence domains
 
-- **JARVIS — Cognitive intelligence:** conversation, intent interpretation, context retrieval, reasoning, and response.
-- **FRIDAY — Operational intelligence:** observation, monitoring, task dispatch, device communication, workflow state, and verification.
-- **Strategic Engine — Strategic intelligence:** objectives, goal decomposition, planning, scenario evaluation, delegation proposals, and outcome evaluation.
+- **JARVIS — Cognitive intelligence:** conversation, intent interpretation, context retrieval, reasoning, knowledge, and decision support.
+- **FRIDAY — Operational intelligence:** authorized observation, integrations, devices, workflow execution, and verification.
+- **Strategic Engine — Strategic intelligence:** objectives, planning, prioritization, progress, and outcome evaluation.
 
-These are logical domains within one platform, not separate services at the outset.
+These are logical domains within one platform, not separate services by default.
 
-## Engineering principles
+## Core architecture principles
 
-1. Multi-tenant foundations from day one; personal workspaces are the first use case.
-2. Start with a Go modular monolith and preserve extraction-ready boundaries.
-3. PostgreSQL is the canonical system of record.
-4. Durable asynchronous work flows through NATS JetStream.
-5. Models are provider-independent and never receive implicit authority.
-6. Every action is mediated by capabilities, policies, and the execution gateway.
-7. Long-running work is durable, resumable, observable, and auditable.
-8. Sensitive operations require explicit human approval.
-9. Tenant isolation is enforced in the application and database.
-10. Verify outcomes; do not equate tool invocation with success.
-
-## Quick start
-
-Requirements: Go 1.24+; Docker Compose is recommended for local infrastructure.
-
-```bash
-# Run unit tests and static analysis
-make test
-make lint
-
-# Start the API locally
-make run
-
-# Or start the containerized stack
-docker compose up --build
-```
-
-The initial API exposes:
-- `GET /healthz` — process liveness.
-- `GET /readyz` — currently a basic readiness response; dependency checks will be added as PostgreSQL and NATS clients are integrated.
-
-The initial server does not yet use PostgreSQL or NATS; the Compose services establish the local development dependencies for upcoming milestones.
+1. One human owner holds ultimate authority in the initial personal deployment.
+2. Owner-scoped data boundaries are canonical; workspaces organize but do not confer authority.
+3. Start with a Go modular monolith and preserve clear domain boundaries.
+4. PostgreSQL is the canonical system of record; pgvector supports semantic retrieval.
+5. NATS JetStream supports durable asynchronous events with transactional outbox and idempotent consumers.
+6. Models are provider-independent and never receive implicit authority.
+7. Capabilities and policies authorize every protected operation.
+8. Trusted deterministic work runs in Go workers; untrusted workloads use isolated runtimes.
+9. Long-running work is durable, resumable, observable, and independently verified.
+10. Learning and proactivity are governed; neither can expand authority.
 
 ## Documentation
 
+### Foundation
+- [Foundation assessment and consolidation](docs/foundation/assessment-and-consolidation.md)
+- [Identity Constitution](docs/product/identity-constitution.md)
 - [Product vision](docs/product/vision.md)
+
+### Architecture
 - [Architecture overview](docs/architecture/overview.md)
-- [Architecture decision records](docs/architecture/decisions.md)
+- [Architecture decision index](docs/architecture/decisions.md)
+- [Reasoning, context, memory and knowledge](docs/architecture/reasoning-context-memory.md)
+- [Autonomy, governance and execution](docs/architecture/autonomy-governance-and-execution.md)
+- [Proactive intelligence, learning and model governance](docs/architecture/proactive-learning-model-governance.md)
+- [Owner control and operational lifecycle](docs/architecture/owner-control-and-operational-lifecycle.md)
+- [Reusable technology ecosystem](docs/architecture/reusable-technology-ecosystem.md)
+
+### Domain and engineering
 - [Domain model](docs/domain/model.md)
+- [PostgreSQL data model](docs/data/postgresql.md)
 - [API conventions](docs/api/conventions.md)
-- [Data model](docs/data/postgresql.md)
 - [Trust and security](docs/security/trust-and-security.md)
-- [Event and execution model](docs/runtime/events-and-execution.md)
+- [Events and execution](docs/runtime/events-and-execution.md)
 - [Roadmap and backlog](docs/roadmap/backlog.md)
 - [First vertical slice](docs/implementation/first-vertical-slice.md)
 
-## Initial implementation sequence
+### Architecture decisions
+- [ADR-0001 Dual-mode intelligence](docs/architecture/adr/0001-dual-mode-intelligence.md)
+- [ADR-0002 Owner authority and scope](docs/architecture/adr/0002-owner-authority-and-scope.md)
+- [ADR-0003 Autonomy and approval](docs/architecture/adr/0003-autonomy-and-approval-model.md)
+- [ADR-0004 Hybrid memory and knowledge](docs/architecture/adr/0004-hybrid-memory-and-knowledge.md)
+- [ADR-0005 Hybrid agent execution](docs/architecture/adr/0005-hybrid-agent-execution.md)
+- [ADR-0006 Proactive attention and learning](docs/architecture/adr/0006-proactive-attention-and-learning.md)
 
-Repository foundation → identity and tenancy → database isolation → model gateway → intelligence coordinator → conversation and context → memory → objectives and tasks → agent registry → execution gateway → policy and approval → end-to-end intelligence loop.
+## Implementation status
 
-## Status
+The repository contains the initial Go project foundation and identity/tenancy implementation artifacts. The new v0.2.0 documents are a proposed consolidated design baseline; they do not claim that reasoning, memory, execution, proactive intelligence, or owner-control capabilities are already implemented. Verify code and tests before marking any capability complete.
 
-The repository contains the v0.1.0 architecture baseline and the first E01 project-foundation scaffold. The implementation should follow the documented decisions and record material deviations as ADRs.
+## Development
+
+Consult the current Makefile, Go module, migrations, and implementation guides for exact commands and dependencies. Documentation targets are not implementation claims.
