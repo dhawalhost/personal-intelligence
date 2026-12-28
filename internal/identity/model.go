@@ -79,13 +79,15 @@ type Workspace struct {
 	CreatedBy UserID
 }
 
+// NormalizeEmail applies conservative syntax checks and canonical casing.
+// Full deliverability and ownership verification belong to the auth workflow.
 func NormalizeEmail(email string) (string, error) {
 	email = strings.ToLower(strings.TrimSpace(email))
-	if email == "" || len(email) > 320 || strings.ContainsAny(email, " \t\r\n") {
+	if email == "" || len(email) > 320 || strings.ContainsAny(email, " \t\r\n") || strings.Count(email, "@") != 1 {
 		return "", ErrInvalidEmail
 	}
-	at := strings.LastIndexByte(email, '@')
-	if at <= 0 || at == len(email)-1 || strings.Contains(email[at+1:], "@") {
+	at := strings.IndexByte(email, '@')
+	if at <= 0 || at == len(email)-1 || strings.HasPrefix(email[at+1:], ".") || strings.HasSuffix(email, ".") {
 		return "", ErrInvalidEmail
 	}
 	return email, nil
