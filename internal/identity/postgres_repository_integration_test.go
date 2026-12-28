@@ -38,6 +38,26 @@ func TestPostgresRepositoryIntegration(t *testing.T) {
 		if role != "marlow_runtime" || isSuperuser || bypassRLS {
 			t.Fatalf("unsafe runtime role: name=%q superuser=%t bypassrls=%t", role, isSuperuser, bypassRLS)
 		}
+
+		var ownedProtectedTables int
+		err = runtimeDB.QueryRowContext(ctx, `
+			SELECT count(*)
+			FROM pg_class c
+			JOIN pg_namespace n ON n.oid = c.relnamespace
+			WHERE n.nspname = current_schema()
+			  AND c.relkind IN ('r', 'p')
+			  AND c.relname = ANY($1)
+			  AND pg_get_userbyid(c.relowner) = current_user
+		`, pq.Array([]string{
+			"tenants", "tenant_members", "workspaces", "workspace_members",
+			"sessions", "service_principals",
+		})).Scan(&ownedProtectedTables)
+		if err != nil {
+			t.Fatalf("inspect protected table ownership: %v", err)
+		}
+		if ownedProtectedTables != 0 {
+			t.Fatalf("runtime role owns %d protected tables; want 0", ownedProtectedTables)
+		}
 	})
 
 	t.Run("tenant bootstrap creates owner and personal workspace atomically", func(t *testing.T) {
@@ -60,13 +80,23 @@ func TestPostgresRepositoryIntegration(t *testing.T) {
 		}
 
 		var workspaceCount int
+		var workspaceOwnerCount int
 		if err := queryWithRLS(ctx, runtimeDB, bootstrap.Tenant.ID, userID, func(tx *sql.Tx) error {
-			return tx.QueryRowContext(ctx, "SELECT count(*) FROM workspaces WHERE tenant_id = $1 AND kind = 'personal'", bootstrap.Tenant.ID).Scan(&workspaceCount)
+			if err := tx.QueryRowContext(ctx, "SELECT count(*) FROM workspaces WHERE tenant_id = $1 AND kind = 'personal'", bootstrap.Tenant.ID).Scan(&workspaceCount); err != nil {
+				return err
+			}
+			return tx.QueryRowContext(ctx,
+				"SELECT count(*) FROM workspace_members WHERE tenant_id = $1 AND workspace_id = $2 AND user_id = $3 AND role = 'owner' AND status = 'active'",
+				bootstrap.Tenant.ID, bootstrap.Workspace.ID, userID,
+			).Scan(&workspaceOwnerCount)
 		}); err != nil {
-			t.Fatalf("query initial workspace: %v", err)
+			t.Fatalf("query initial workspace and owner membership: %v", err)
 		}
 		if workspaceCount != 1 {
 			t.Fatalf("personal workspace count = %d, want 1", workspaceCount)
+		}
+		if workspaceOwnerCount != 1 {
+			t.Fatalf("personal workspace owner membership count = %d, want 1", workspaceOwnerCount)
 		}
 	})
 
