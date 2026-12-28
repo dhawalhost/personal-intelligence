@@ -18,11 +18,37 @@ jobs:
           go-version: "1.24.x"
           cache: true
       - name: Check formatting
-        run: |
-          test -z "$(gofmt -l .)"
+        run: test -z "$(gofmt -l .)"
       - name: Vet
         run: go vet ./...
       - name: Test
         run: go test -race ./...
       - name: Build
         run: go build ./cmd/server
+
+  postgres-rls:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: marlow_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d marlow_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply identity and tenancy migration
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d marlow_test -v ON_ERROR_STOP=1 -f migrations/000001_identity_tenancy.up.sql
+      - name: Verify tenant isolation and RLS write protection
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d marlow_test -v ON_ERROR_STOP=1 -f migrations/tests/identity_tenancy_rls.sql
