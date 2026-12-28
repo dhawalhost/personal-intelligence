@@ -65,10 +65,25 @@ These are logical domains within one platform, not separate services by default.
 - [ADR-0005 Hybrid agent execution](docs/architecture/adr/0005-hybrid-agent-execution.md)
 - [ADR-0006 Proactive attention and learning](docs/architecture/adr/0006-proactive-attention-and-learning.md)
 
+## Quick start
+
+Requirements: Go 1.24+; Docker Compose is recommended for local infrastructure.
+
+```bash
+make test
+make lint
+make run
+
+# Or start the containerized stack
+docker compose up --build
+```
+
+The initial API exposes:
+- `GET /healthz` — process liveness.
+- `GET /readyz` — basic readiness response; dependency checks will be added as PostgreSQL and NATS clients are integrated.
+
+The initial server does not yet use PostgreSQL or NATS; the Compose services establish local development dependencies for upcoming milestones.
+
 ## Implementation status
 
 The repository contains the initial Go project foundation and identity/tenancy implementation artifacts. The new v0.2.0 documents are a proposed consolidated design baseline; they do not claim that reasoning, memory, execution, proactive intelligence, or owner-control capabilities are already implemented. Verify code and tests before marking any capability complete.
-
-## Development
-
-Consult the current Makefile, Go module, migrations, and implementation guides for exact commands and dependencies. Documentation targets are not implementation claims.
