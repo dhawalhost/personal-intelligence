@@ -72,3 +72,20 @@ The service intentionally does not implement user registration, password
 authentication, invitations, or HTTP handlers. Those remain separate use cases.
 The PostgreSQL repository implementation and its transaction/RLS integration
 tests are the next implementation step.
+
+## PostgreSQL repository
+
+`PostgresRepository` implements the application repository contract using
+`database/sql`. Each tenant-scoped operation opens a transaction and sets
+`marlow.tenant_id` and `marlow.user_id` with transaction-local
+`set_config(..., true)` before accessing tenant-owned rows.
+
+Tenant bootstrap generates application-side UUIDs so the tenant context can be
+set before the first insert. It creates the tenant, owner membership, initial
+personal workspace, and workspace-owner membership atomically. Shared workspace
+creation re-reads and locks the active tenant membership inside the write
+transaction, then creates the workspace and owner membership atomically.
+
+The repository deliberately accepts an already configured `*sql.DB`; driver
+selection and connection configuration remain in the composition root. Use a
+dedicated non-owner database role without `BYPASSRLS` for runtime access.
